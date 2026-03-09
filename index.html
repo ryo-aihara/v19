@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dry Ice Manager v29</title>
+<style>
+:root{
+  --bg:#f3f4f7;
+  --ink:#0f172a;
+  --muted:#64748b;
+  --line:rgba(15,23,42,.10);
+  --shadow:0 10px 24px rgba(0,0,0,.08);
+  --shadow2:0 6px 18px rgba(0,0,0,.07);
+  --accent:#4f46e5;
+  --accentBlue:#2563eb;
+  --danger:#ef4444;
+  --danger2:#dc2626;
+  --warn:#f59e0b;
+  --ok:#10b981;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#f6f7fb, var(--bg) 55%, #eef1f7);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP",sans-serif;
+}
+.app{max-width:980px;margin:0 auto}
+.header{
+  background:rgba(255,255,255,.62);
+  border:1px solid rgba(255,255,255,.55);
+  border-radius:26px;
+  padding:14px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(10px);
+}
+.titleRow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hTitle{font-size:22px;font-weight:1100;letter-spacing:.2px}
+.sub{font-size:12px;color:var(--muted);margin-top:2px;font-weight:900}
+.pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.pill{
+  padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.92);
+  border:1px solid var(--line);
+  font-weight:900;font-size:13px;color:var(--ink);
+  box-shadow:0 4px 12px rgba(0,0,0,.05);
+  display:inline-flex;gap:8px;align-items:center
+}
+.pill small{font-weight:1100;color:var(--muted)}
+.pill.ok{border-color:rgba(16,185,129,.25);color:#065f46}
+.grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+.card{
+  background:rgba(255,255,255,.78);
+  border:1px solid rgba(255,255,255,.55);
+  border-radius:26px;
+  padding:12px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(10px);
+}
+.sectionTitle{font-weight:1100;font-size:14px;letter-spacing:.2px;margin:2px 0 10px 2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hr{height:1px;background:rgba(15,23,42,.08);margin:10px 0}
+.btn{
+  appearance:none;border:0;cursor:pointer;
+  border-radius:18px;padding:12px 14px;
+  background:rgba(255,255,255,.95);
+  border:1px solid var(--line);
+  box-shadow:0 10px 24px rgba(0,0,0,.08);
+  font-size:16px;font-weight:1100;color:var(--ink);
+  transform:translateZ(0);
+  transition:transform .08s ease, filter .08s ease, background .12s ease, border-color .12s ease;
+  user-select:none;
+}
+.btn:active{transform:scale(.96);filter:brightness(.98)}
+.btn.primary{background:linear-gradient(135deg,#5b55ff,#4f46e5);color:#fff;border-color:rgba(79,70,229,.35);box-shadow:0 14px 26px rgba(79,70,229,.18)}
+.btn.blue{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border-color:rgba(37,99,235,.35);box-shadow:0 14px 26px rgba(37,99,235,.18)}
+.btn.danger{background:linear-gradient(135deg,#ff6b6b,#ef4444);color:#fff;border-color:rgba(239,68,68,.35);box-shadow:0 14px 26px rgba(239,68,68,.14)}
+.btn.warn{background:linear-gradient(135deg,#ffcf5a,#f59e0b);color:#2b1b00;border-color:rgba(245,158,11,.35);box-shadow:0 14px 26px rgba(245,158,11,.14)}
+.btn:disabled{opacity:.45;transform:none;filter:none;cursor:not-allowed}
+.btn.small{padding:10px 12px;font-size:15px;border-radius:16px}
+.btn.tiny{padding:8px 10px;font-size:13px;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.07)}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;padding:0 8px;border-radius:999px;background:rgba(15,23,42,.06);border:1px solid rgba(15,23,42,.10);font-size:12px;font-weight:1100;color:var(--muted)}
+.badge.on{background:rgba(79,70,229,.12);border-color:rgba(79,70,229,.24);color:var(--accent)}
+.badge.lock{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.28);color:#7c2d12}
+.field{width:100%;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.field input{width:100%;border:0;outline:0;background:transparent;font-size:16px;font-weight:1000;color:var(--ink)}
+.field .icon{font-size:18px;color:var(--muted)}
+.listWrap{display:flex;flex-direction:column;gap:10px}
+.item{background:rgba(255,255,255,.92);border:1px solid rgba(15,23,42,.10);border-radius:18px;padding:14px 14px 12px;box-shadow:var(--shadow2);position:relative;overflow:hidden}
+.item.sel{border:2px solid rgba(79,70,229,.68);background:rgba(255,255,255,.97)}
+.item.sel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(180deg,#6b63ff,#4f46e5)}
+.itemTop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.itemCourse{font-size:34px;font-weight:1200;letter-spacing:.6px}
+.itemRight{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:999px;background:rgba(15,23,42,.05);border:1px solid rgba(15,23,42,.09);font-size:13px;font-weight:1100;color:var(--ink)}
+.chip strong{font-weight:1200}
+.chip.accent{background:rgba(79,70,229,.12);border-color:rgba(79,70,229,.22);color:var(--accent)}
+.chip.blue{background:rgba(37,99,235,.12);border-color:rgba(37,99,235,.22);color:var(--accentBlue)}
+.itemBottom{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:rgba(255,255,255,.72);border:1px solid rgba(15,23,42,.10);border-radius:14px;padding:10px 10px 8px}
+.kpi .k{font-size:12px;color:var(--muted);font-weight:1100}
+.kpi .v{margin-top:4px;font-size:18px;font-weight:1200}
+.checkMark{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#5b55ff,#4f46e5);color:white;font-weight:1400;box-shadow:0 14px 24px rgba(79,70,229,.22);font-size:16px}
+.csvPanel{margin-top:10px;background:rgba(255,255,255,.86);border:1px solid rgba(15,23,42,.10);border-radius:18px;padding:12px;box-shadow:var(--shadow2)}
+.csvPanel textarea{width:100%;height:150px;border-radius:14px;border:1px solid rgba(15,23,42,.12);padding:10px 12px;font-size:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+.csvHint{font-size:12px;color:var(--muted);font-weight:1100;margin-top:8px}
+.dataView{margin-top:10px;background:#111827;color:#e5e7eb;border-radius:18px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;white-space:pre;overflow:auto;border:1px solid rgba(255,255,255,.08)}
+.paper{margin-top:10px;background:rgba(255,255,255,.95);border-radius:18px;border:1px solid rgba(15,23,42,.10);box-shadow:var(--shadow2);overflow:hidden}
+.paperHead{padding:12px 12px 10px;border-bottom:1px solid rgba(15,23,42,.08);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.paperHead .t{font-size:14px;font-weight:1200}
+.paperTable{width:100%;border-collapse:collapse}
+.paperTable th,.paperTable td{padding:11px 10px;border-bottom:1px solid rgba(15,23,42,.06);font-size:15px;text-align:left}
+.paperTable th{color:var(--muted);font-weight:1200;background:rgba(15,23,42,.03)}
+.paperTable td{font-weight:1100}
+.paperTable tr[data-id]{cursor:pointer}
+.paperTable tr.selRow{outline:2px solid rgba(79,70,229,.55);background:rgba(79,70,229,.09)}
+.paperTable td.checkCell{width:38px;text-align:center;font-weight:1400;color:rgba(15,23,42,.25)}
+.paperTable tr.selRow td.checkCell{color:var(--accent)}
+.paperTable tr.selRow td:first-child{position:relative}
+.paperTable tr.selRow td:first-child::before{content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:5px;background:linear-gradient(180deg,#6b63ff,#4f46e5);border-radius:4px}
+.right{text-align:right}
+.paperSectionTitle{padding:10px 12px;background:rgba(15,23,42,.03);border-top:1px solid rgba(15,23,42,.06);border-bottom:1px solid rgba(15,23,42,.06);font-weight:1300;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.totalsBar{position:sticky;bottom:0;z-index:5;margin-top:12px}
+.totalsInner{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.55);border-radius:26px;padding:12px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.totGrid{display:grid;grid-template-columns:1fr;gap:10px}
+.totBox{background:rgba(255,255,255,.92);border:1px solid rgba(15,23,42,.10);border-radius:18px;padding:12px 12px 10px}
+.totBox .k{font-size:12px;color:var(--muted);font-weight:1100}
+.totBox .v{margin-top:6px;font-size:20px;font-weight:1300}
+.note{font-size:12px;color:var(--muted);font-weight:1000}
+@media (min-width:860px){.grid{grid-template-columns:1fr 1fr}.totGrid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="titleRow">
+      <div>
+        <div class="hTitle">Dry Ice Manager <span style="font-size:12px;color:var(--muted);font-weight:1100">v29</span></div>
+        <div class="sub">紙でも振り分けOK｜日付保存｜削除/復活｜ALLは安全ロック</div>
+      </div>
+      <div class="pills">
+        <div class="pill"><small>week</small> <span id="pillWeek">-</span></div>
+        <div class="pill"><small>date</small> <span id="pillDate">-</span></div>
+        <div class="pill"><small>day</small> <span id="pillDay">mon</span></div>
+        <div class="pill"><small>shime</small> <span id="pillShime">?</span></div>
+        <div class="pill"><small>bin</small> <span id="pillBin">ALL</span></div>
+        <div class="pill ok"><small>JS</small> OK ✓</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="sectionTitle">曜日・保存</div>
+      <div class="row" id="dayRow"></div>
+      <div class="row">
+        <span class="badge on" id="dayNow">現在：-</span>
+        <span class="badge" id="weekBadge">week:-</span>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn small" id="saveBtn">💾 保存</button>
+        <button class="btn small" id="resetDayBtn">この日付リセット</button>
+        <button class="btn warn small" id="resetWeekBtn">週リセット</button>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="sectionTitle">便・検索</div>
+      <div class="row">
+        <button class="btn small" id="binAll">ALL</button>
+        <button class="btn small" id="bin1">1便</button>
+        <button class="btn small" id="bin2">2便</button>
+        <span class="badge" id="lockBadge">移動OK</span>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <div class="field">
+          <span class="icon">🔎</span>
+          <input id="search" placeholder="検索（例：501 / 501-510 / 62）" autocomplete="off" inputmode="numeric">
+        </div>
+        <button class="btn tiny" id="clearSearch">クリア</button>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="sectionTitle">ビュー</div>
+      <div class="row">
+        <button class="btn tiny" id="toggleCsv">CSV</button>
+        <button class="btn tiny" id="toggleCard">カード</button>
+        <button class="btn tiny" id="togglePaper">📄 紙（このG）</button>
+        <button class="btn tiny" id="togglePaperAll">📚 紙（全G）</button>
+        <button class="btn tiny" id="toggleData">DATA</button>
+      </div>
+
+      <div id="csvPanel" class="csvPanel" style="display:none">
+        <textarea id="csvInput" spellcheck="false" placeholder="shime_size,25&#10;course,bin,shime,cut&#10;501,1,1,22"></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="btn primary" id="csvLoad">CSV読込</button>
+          <button class="btn" id="csvClear">クリア</button>
+        </div>
+        <div class="csvHint">1行目 shime_size,25/30（最優先） / 2行目 course,bin,shime,cut / 以降データ</div>
+      </div>
+
+      <div id="dataView" class="dataView" style="display:none"></div>
+      <div id="paperView" class="paper" style="display:none"></div>
+      <div id="paperAllView" class="paper" style="display:none"></div>
+    </div>
+
+    <div class="card">
+      <div class="sectionTitle">グループ・操作</div>
+      <div class="row" id="groupRow"></div>
+
+      <div class="row" style="margin-top:10px">
+        <button class="btn tiny" id="addGroupBtn">＋</button>
+        <span class="badge" id="selBadge">選択 0</span>
+        <button class="btn tiny" id="selectAll">全選択</button>
+        <button class="btn tiny" id="clearSel">解除</button>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="row">
+        <button class="btn danger tiny" id="toUnassigned">未振分へ戻す</button>
+        <button class="btn danger tiny" id="trashBtn">削除（復活可）</button>
+        <button class="btn tiny" id="restoreBtn">復活</button>
+        <button class="btn tiny" id="toggleDeleted">削除表示OFF</button>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="sectionTitle">表示中 合計</div>
+      <div class="row">
+        <div class="pill"><small>件数</small> <span id="countPill">0</span></div>
+        <div class="pill"><small>DRY</small> <span id="dryPill">0</span></div>
+        <div class="pill"><small>蓄冷</small> <span id="coolPill">0</span></div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="copyTotals">合計コピー</button>
+      </div>
+
+      <div class="note" style="margin-top:10px">
+        ルール：切り上げ禁止 / 便分離 / ALLは閲覧のみ（操作ロック）
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="sectionTitle" id="listTitle">未振分</div>
+    <div id="listInfo" class="note">CSVを読み込むとここに並ぶ（CSV順）。</div>
+    <div id="cards" class="listWrap"></div>
+  </div>
+
+  <div class="totalsBar">
+    <div class="totalsInner">
+      <div class="totGrid">
+        <div class="totBox">
+          <div class="k">ドライアイス</div>
+          <div class="v" id="totDry">0ケース + 0バラ</div>
+        </div>
+        <div class="totBox">
+          <div class="k">蓄冷材</div>
+          <div class="v" id="totCool">0枚 / キャリア 0ケース（floor）</div>
+        </div>
+      </div>
+      <div class="note" style="margin-top:10px">削除は復活可（復活は未振分へ）</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAYS=[{k:"mon",t:"月"},{k:"tue",t:"火"},{k:"wed",t:"水"},{k:"thu",t:"木"},{k:"fri",t:"金"}];
+const BASE_GROUPS=["U","A","B","C","D","E"];
+const GROUP_LABEL={U:"未振分",A:"A",B:"B",C:"C",D:"D",E:"E",F:"F",G:"G",H:"H",I:"I",J:"J",K:"K",L:"L"};
+function mondayOfThisWeek(baseDate=new Date()){const d=new Date(baseDate);const day=d.getDay();const diff=(day===0?-6:1-day);d.setDate(d.getDate()+diff);d.setHours(0,0,0,0);return d;}
+function formatDate(d){return d.toISOString().slice(0,10);}
+function getDateForWeekday(dayKey, baseDate=new Date()){const monday=mondayOfThisWeek(baseDate);const map={mon:0,tue:1,wed:2,thu:3,fri:4};const d=new Date(monday);d.setDate(monday.getDate()+(map[dayKey]??0));return formatDate(d);}
+function mondayOfWeekId(){return formatDate(mondayOfThisWeek(new Date()));}
+function currentWeekDates(){const monday=mondayOfThisWeek(new Date());const dates=[];for(let i=0;i<5;i++){const d=new Date(monday);d.setDate(monday.getDate()+i);dates.push(formatDate(d));}return dates;}
+const _today=new Date();const _dayMap=["sun","mon","tue","wed","thu","fri","sat"];const _initialDay=["mon","tue","wed","thu","fri"].includes(_dayMap[_today.getDay()])?_dayMap[_today.getDay()]:"mon";
+const state={day:_initialDay,currentDate:getDateForWeekday(_initialDay),bin:"ALL",group:"U",mode:"card",shimeSize:null,groups:[...BASE_GROUPS],items:[],selected:new Set(),search:"",showDeleted:false};
+function storageKey(){return `dryice_v29_${state.currentDate}`;}
+function uid(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():("id_"+Math.random().toString(36).slice(2));}
+function parseIntSafe(x){const n=parseInt(String(x).trim(),10);return Number.isFinite(n)?n:0;}
+function save(silent=false){localStorage.setItem(storageKey(), JSON.stringify({shimeSize:state.shimeSize,groups:state.groups,items:state.items}));if(!silent) toast("✔ 保存しました");}
+function load(){const raw=localStorage.getItem(storageKey());if(!raw){state.shimeSize=null;state.groups=[...BASE_GROUPS];state.items=[];return;}try{const obj=JSON.parse(raw);state.shimeSize=obj.shimeSize??null;state.groups=Array.isArray(obj.groups)?obj.groups:[...BASE_GROUPS];if(!state.groups.includes("U")) state.groups.unshift("U");const normalized=[];const items=Array.isArray(obj.items)?obj.items:[];for(const it of items){if(!it||typeof it!=="object") continue;normalized.push({id:String(it.id||uid()),idx:Number.isFinite(it.idx)?it.idx:0,course:parseIntSafe(it.course),bin:String(it.bin||"1"),shime:parseIntSafe(it.shime),cut:parseIntSafe(it.cut),group:String(it.group||"U"),deleted:!!it.deleted,deletedAt:it.deletedAt||null});}state.items=normalized;}catch(e){state.shimeSize=null;state.groups=[...BASE_GROUPS];state.items=[];}}
+function cleanupOldWeeks(){const keepDates=new Set(currentWeekDates());const prefix="dryice_v29_";const kill=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(prefix)) continue;const datePart=k.slice(prefix.length);if(!keepDates.has(datePart)) kill.push(k);}kill.forEach(k=>localStorage.removeItem(k));}
+function coolSheets(course){if(course>=501&&course<=510) return 60;if(course>=601&&course<=619) return 50;if(course>=621&&course<=648) return 40;return 0;}
+function parseCSV(text){const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(s=>s.length>0);if(lines.length<3) return {ok:false, err:"CSVが短い（最低3行）"};const first=lines[0].split(",").map(s=>s.trim());if(first[0]!=="shime_size") return {ok:false, err:"1行目は shime_size,25/30"};const shimeSize=parseIntSafe(first[1]);if(!(shimeSize===25||shimeSize===30)) return {ok:false, err:"shime_size は 25 か 30"};const head=lines[1].split(",").map(s=>s.trim()).join(",");if(head!=="course,bin,shime,cut") return {ok:false, err:"2行目は course,bin,shime,cut"};const rows=[];for(let i=2;i<lines.length;i++){const p=lines[i].split(",").map(s=>s.trim());if(p.length<4) continue;const course=parseIntSafe(p[0]);const bin=parseIntSafe(p[1]);const shime=parseIntSafe(p[2]);const cut=parseIntSafe(p[3]);if(!(bin===1||bin===2)) continue;if(course<=0) continue;rows.push({course,bin,shime,cut});}if(rows.length===0) return {ok:false, err:"データ行が0"};return {ok:true, shimeSize, rows};}
+function matchesSearch(courseStr, query){if(!query) return true;const q=query.trim();if(/^\d+\s*-\s*\d+$/.test(q)){const [s,e]=q.split("-").map(x=>parseIntSafe(x));const c=parseIntSafe(courseStr);return c>=Math.min(s,e)&&c<=Math.max(s,e);}return courseStr.includes(q);}
+function isLocked(){return state.bin==="ALL";}
+function getVisibleListForGroup(groupKey){const q=state.search;const bin=state.bin;return state.items.filter(it=>!it.deleted).filter(it=>it.group===groupKey).filter(it=>(bin==="ALL")?true:it.bin===bin).filter(it=>matchesSearch(String(it.course), q)).sort((a,b)=>a.idx-b.idx);}
+function getVisibleList(){const q=state.search, bin=state.bin;if(state.showDeleted){return state.items.filter(it=>it.deleted).filter(it=>(bin==="ALL")?true:it.bin===bin).filter(it=>matchesSearch(String(it.course), q)).sort((a,b)=>a.idx-b.idx);}return getVisibleListForGroup(state.group);}
+function calcTotals(list){const sh=state.shimeSize||0;let dryTotal=0, coolSum=0;list.forEach(it=>{dryTotal+=(it.shime*sh)+it.cut;coolSum+=coolSheets(it.course);});const dryCases=sh?Math.floor(dryTotal/sh):0;const dryBara=sh?(dryTotal%sh):0;const coolCarriers=Math.floor(coolSum/20);return {dryTotal,dryCases,dryBara,coolSheets:coolSum,coolCarriers};}
+function countBadges(){const bin=state.bin,q=state.search;const counts={};state.groups.forEach(g=>counts[g]=0);state.items.forEach(it=>{if(it.deleted) return;if(!(it.group in counts)) return;if(bin!=="ALL"&&it.bin!==bin) return;if(!matchesSearch(String(it.course), q)) return;counts[it.group]++;});return counts;}
+function onItemTap(id){if(state.selected.has(id)) state.selected.delete(id); else state.selected.add(id); render();}
+function moveSelectedToGroup(target){if(state.selected.size===0) return;if(isLocked()){toast("安全: ALL表示中は操作ロック（1便/2便へ）");return;}const bin=state.bin;state.items.forEach(it=>{if(it.deleted) return;if(!state.selected.has(it.id)) return;if(bin!=="ALL"&&it.bin!==bin) return;it.group=target;});state.selected.clear();save(true);render();toast(`${GROUP_LABEL[target]||target}へ移動`);}
+function returnSelectedToUnassigned(){if(state.selected.size===0) return;if(isLocked()){toast("安全: ALL表示中は操作ロック（1便/2便へ）");return;}const bin=state.bin;state.items.forEach(it=>{if(it.deleted) return;if(!state.selected.has(it.id)) return;if(bin!=="ALL"&&it.bin!==bin) return;it.group="U";});state.selected.clear();save(true);render();toast("未振分へ戻した");}
+function softDeleteSelected(){if(state.selected.size===0) return;if(isLocked()){toast("安全: ALL表示中は削除ロック（1便/2便へ）");return;}const bin=state.bin;const now=new Date().toISOString();state.items.forEach(it=>{if(it.deleted) return;if(!state.selected.has(it.id)) return;if(bin!=="ALL"&&it.bin!==bin) return;it.deleted=true;it.deletedAt=now;});state.selected.clear();save(true);render();toast("削除（復活可）");}
+function restoreSelected(){if(state.selected.size===0) return;state.items.forEach(it=>{if(!state.selected.has(it.id)) return;if(it.deleted){it.deleted=false;it.deletedAt=null;it.group="U";}});state.selected.clear();save(true);render();toast("復活（未振分へ）");}
+const dayRow=document.getElementById("dayRow");const groupRow=document.getElementById("groupRow");
+function buildDayButtons(){dayRow.innerHTML="";DAYS.forEach(d=>{const b=document.createElement("button");b.className="btn small";b.textContent=d.t;b.dataset.day=d.k;b.addEventListener("click", ()=>{state.day=d.k;state.currentDate=getDateForWeekday(d.k, new Date());state.selected.clear();load();render();});dayRow.appendChild(b);});}
+function buildGroupButtons(){groupRow.innerHTML="";state.groups.forEach(g=>{const b=document.createElement("button");b.className="btn small";b.dataset.group=g;b.innerHTML=`${GROUP_LABEL[g]||g} <span class="badge" id="badge_${g}">0</span>`;b.addEventListener("click", ()=>{if(state.showDeleted){state.group=g;render();return;}if(state.selected.size>0){moveSelectedToGroup(g);return;}state.group=g;render();});groupRow.appendChild(b);});}
+function setAccentByShime(){const blue=(state.shimeSize===25);const loadBtn=document.getElementById("csvLoad");const copyBtn=document.getElementById("copyTotals");loadBtn.classList.toggle("blue", blue);loadBtn.classList.toggle("primary", !blue);copyBtn.classList.toggle("blue", blue);copyBtn.classList.toggle("primary", !blue);}
+function setMode(m){state.mode=m;render();}
+document.getElementById("saveBtn").addEventListener("click", ()=>save(false));
+document.getElementById("resetDayBtn").addEventListener("click", ()=>{localStorage.removeItem(storageKey());state.items=[];state.shimeSize=null;state.groups=[...BASE_GROUPS];state.selected.clear();state.showDeleted=false;buildGroupButtons();render();toast("この日付をリセット");});
+document.getElementById("resetWeekBtn").addEventListener("click", ()=>{currentWeekDates().forEach(dateStr => localStorage.removeItem(`dryice_v29_${dateStr}`));state.items=[];state.shimeSize=null;state.groups=[...BASE_GROUPS];state.selected.clear();state.showDeleted=false;buildGroupButtons();render();toast("週リセット完了");});
+document.getElementById("binAll").addEventListener("click", ()=>{state.bin="ALL";state.selected.clear();render();});
+document.getElementById("bin1").addEventListener("click", ()=>{state.bin="1";state.selected.clear();render();});
+document.getElementById("bin2").addEventListener("click", ()=>{state.bin="2";state.selected.clear();render();});
+document.getElementById("search").addEventListener("input",(e)=>{state.search=e.target.value.trim();render();});
+document.getElementById("clearSearch").addEventListener("click", ()=>{state.search="";document.getElementById("search").value="";render();});
+document.getElementById("toggleCsv").addEventListener("click", ()=>{const p=document.getElementById("csvPanel");p.style.display=(p.style.display==="none"||!p.style.display)?"block":"none";});
+document.getElementById("toggleCard").addEventListener("click", ()=>setMode("card"));
+document.getElementById("togglePaper").addEventListener("click", ()=>setMode("paper"));
+document.getElementById("togglePaperAll").addEventListener("click", ()=>setMode("paperAll"));
+document.getElementById("toggleData").addEventListener("click", ()=>setMode("data"));
+document.getElementById("csvClear").addEventListener("click", ()=>{document.getElementById("csvInput").value="";});
+document.getElementById("csvLoad").addEventListener("click", ()=>{const text=document.getElementById("csvInput").value.trim();if(!text){toast("CSVが空");return;}const r=parseCSV(text);if(!r.ok){toast(r.err);return;}state.shimeSize=r.shimeSize;state.groups=[...BASE_GROUPS];state.items=r.rows.map((x,idx)=>({id:uid(),idx,course:x.course,bin:String(x.bin),shime:x.shime,cut:x.cut,group:"U",deleted:false,deletedAt:null}));state.selected.clear();state.showDeleted=false;buildGroupButtons();save(true);render();toast("CSV読込 OK");});
+document.getElementById("addGroupBtn").addEventListener("click", ()=>{const candidates=["F","G","H","I","J","K","L"];for(const g of candidates){if(!state.groups.includes(g)){state.groups.push(g);buildGroupButtons();save(true);render();toast(`${g}追加`);return;}}toast("追加できるのは L まで");});
+document.getElementById("selectAll").addEventListener("click", ()=>{getVisibleList().forEach(it=>state.selected.add(it.id));render();});
+document.getElementById("clearSel").addEventListener("click", ()=>{state.selected.clear();render();});
+document.getElementById("toUnassigned").addEventListener("click", ()=>{if(state.selected.size===0){toast("選択なし");return;}if(state.showDeleted){toast("削除表示中：復活を使って");return;}returnSelectedToUnassigned();});
+document.getElementById("trashBtn").addEventListener("click", ()=>{if(state.selected.size===0){toast("選択なし");return;}if(state.showDeleted){toast("削除表示中：復活を使って");return;}softDeleteSelected();});
+document.getElementById("restoreBtn").addEventListener("click", ()=>{if(state.selected.size===0){toast("選択なし");return;}restoreSelected();});
+document.getElementById("toggleDeleted").addEventListener("click", ()=>{state.showDeleted=!state.showDeleted;state.selected.clear();render();});
+document.getElementById("copyTotals").addEventListener("click", async ()=>{const list=getVisibleList();const t=calcTotals(list);const lines=[`week:${mondayOfWeekId()} date:${state.currentDate} day:${state.day}`,`bin:${state.bin} view:${state.showDeleted?"DELETED":"LIVE"} group:${state.group} q:${state.search||"-"}`,`shime_size:${state.shimeSize ?? "?"}`,`DRY:${t.dryCases}ケース+${t.dryBara}バラ (total:${t.dryTotal})`,`COOL:${t.coolSheets}枚 / キャリア${t.coolCarriers}ケース (floor)`].join("\n");try{await navigator.clipboard.writeText(lines);toast("合計コピー");}catch(e){prompt("コピーしてね", lines);}});
+function setActive(el,on){el.classList.toggle("primary", on);}
+function render(){const week=mondayOfWeekId();document.getElementById("pillWeek").textContent=week;document.getElementById("pillDate").textContent=state.currentDate;document.getElementById("pillDay").textContent=state.day;document.getElementById("pillShime").textContent=state.shimeSize??"?";document.getElementById("pillBin").textContent=state.bin;document.getElementById("weekBadge").textContent=`week:${week}`;const dayTitle=(DAYS.find(d=>d.k===state.day)?.t)||state.day;document.getElementById("dayNow").textContent=`現在：${dayTitle} ${state.currentDate}`;[...dayRow.children].forEach(b=>b.classList.toggle("primary", b.dataset.day===state.day));setActive(document.getElementById("binAll"), state.bin==="ALL");setActive(document.getElementById("bin1"), state.bin==="1");setActive(document.getElementById("bin2"), state.bin==="2");const lock=isLocked();const lockBadge=document.getElementById("lockBadge");lockBadge.textContent=lock?"操作ロック":"移動OK";lockBadge.classList.toggle("lock", lock);const delBtn=document.getElementById("toggleDeleted");delBtn.textContent=state.showDeleted?"削除表示ON":"削除表示OFF";delBtn.classList.toggle("warn", state.showDeleted);[...groupRow.children].forEach(b=>b.classList.toggle("primary", b.dataset.group===state.group));setActive(document.getElementById("toggleCard"), state.mode==="card");setActive(document.getElementById("togglePaper"), state.mode==="paper");setActive(document.getElementById("togglePaperAll"), state.mode==="paperAll");setActive(document.getElementById("toggleData"), state.mode==="data");setAccentByShime();const counts=countBadges();state.groups.forEach(g=>{const el=document.getElementById(`badge_${g}`);if(el){el.textContent=counts[g]??0;el.classList.toggle("on", g===state.group);}});const list=getVisibleList();const totals=calcTotals(list);document.getElementById("listTitle").textContent=state.showDeleted?"削除一覧":(GROUP_LABEL[state.group]||state.group);document.getElementById("listInfo").textContent=`表示 ${list.length}件 / date:${state.currentDate} / bin:${state.bin} / 検索:${state.search||"-"} / shime_size:${state.shimeSize??"?"}`;document.getElementById("countPill").textContent=list.length;document.getElementById("dryPill").textContent=`${totals.dryCases}+${totals.dryBara}`;document.getElementById("coolPill").textContent=`${totals.coolSheets}/${totals.coolCarriers}`;document.getElementById("totDry").textContent=`${totals.dryCases}ケース + ${totals.dryBara}バラ`;document.getElementById("totCool").textContent=`${totals.coolSheets}枚 / キャリア ${totals.coolCarriers}ケース（floor）`;document.getElementById("selBadge").textContent=`選択 ${state.selected.size}`;document.getElementById("toUnassigned").disabled=(state.selected.size===0)||lock||state.showDeleted;document.getElementById("trashBtn").disabled=(state.selected.size===0)||lock||state.showDeleted;document.getElementById("restoreBtn").disabled=(state.selected.size===0);document.getElementById("selectAll").disabled=list.length===0;document.getElementById("clearSel").disabled=state.selected.size===0;document.getElementById("dataView").style.display=(state.mode==="data")?"block":"none";document.getElementById("paperView").style.display=(state.mode==="paper")?"block":"none";document.getElementById("paperAllView").style.display=(state.mode==="paperAll")?"block":"none";document.getElementById("cards").style.display=(state.mode==="card")?"flex":"none";if(state.mode==="data") renderData(list); else if(state.mode==="paper") renderPaper(list, totals); else if(state.mode==="paperAll") renderPaperAll(); else renderCards(list);}
+function renderCards(list){const wrap=document.getElementById("cards");wrap.innerHTML="";if(list.length===0){wrap.innerHTML='<div class="note">該当なし</div>';return;}list.forEach(it=>{const el=document.createElement("div");el.className="item"+(state.selected.has(it.id)?" sel":"");el.dataset.id=it.id;const sh=state.shimeSize||0;const dryTotal=(it.shime*sh)+it.cut;const dryCases=sh?Math.floor(dryTotal/sh):0;const dryBara=sh?(dryTotal%sh):0;const cool=coolSheets(it.course);const carriers=Math.floor(cool/20);const chipClass=(state.shimeSize===25)?"blue":"accent";el.innerHTML=`<div class="itemTop"><div class="itemCourse">${it.course}</div><div class="itemRight"><span class="chip ${chipClass}">bin<strong>${it.bin}</strong></span><span class="chip">〆<strong>${it.shime}</strong></span><span class="chip">cut<strong>${it.cut}</strong></span></div></div><div class="itemBottom"><div class="kpi"><div class="k">DRY 総個数</div><div class="v">${dryTotal}（基準:${state.shimeSize??"?"}）</div></div><div class="kpi"><div class="k">ケース + バラ</div><div class="v">${dryCases}ケース + ${dryBara}バラ</div></div><div class="kpi"><div class="k">蓄冷材</div><div class="v">${cool}枚</div></div><div class="kpi"><div class="k">キャリア（floor）</div><div class="v">${carriers}ケース</div></div></div>`;if(state.selected.has(it.id)){const c=document.createElement("div");c.className="checkMark";c.textContent="✓";el.appendChild(c);}wrap.appendChild(el);});wrap.onclick=(e)=>{const card=e.target.closest(".item");if(!card) return;onItemTap(card.dataset.id);};}
+function renderPaper(list, totals){const pv=document.getElementById("paperView");const gLabel=(GROUP_LABEL[state.group]||state.group);const head=`<div class="paperHead"><div class="t">📄 紙ビュー｜${gLabel}</div><div class="note">DRY ${totals.dryCases}+${totals.dryBara} / COOL ${totals.coolSheets}（キャリア${totals.coolCarriers}）</div></div>`;let rows=list.map(it=>{const sel=state.selected.has(it.id)?" selRow":"";const mark=state.selected.has(it.id)?"✓":"";return `<tr data-id="${it.id}" class="${sel}"><td class="checkCell">${mark}</td><td>${it.course}</td><td class="right">${it.bin}</td><td class="right">${it.shime}</td><td class="right">${it.cut}</td></tr>`;}).join("");if(!rows) rows='<tr><td colspan="5" class="note">該当なし</td></tr>';pv.innerHTML=head+`<table class="paperTable"><thead><tr><th style="width:38px"></th><th>course</th><th class="right">bin</th><th class="right">shime</th><th class="right">cut</th></tr></thead><tbody>${rows}</tbody></table>`;pv.onclick=(e)=>{const tr=e.target.closest("tr[data-id]");if(!tr) return;onItemTap(tr.getAttribute("data-id"));};}
+function renderPaperAll(){const pv=document.getElementById("paperAllView");const sections=[];for(const g of state.groups){const list=getVisibleListForGroup(g);const totals=calcTotals(list);const header=`<div class="paperSectionTitle"><div>${GROUP_LABEL[g]||g} <span class="badge">${list.length}</span></div><div class="note">DRY ${totals.dryCases}+${totals.dryBara} / COOL ${totals.coolSheets}</div></div>`;let rows=list.map(it=>{const sel=state.selected.has(it.id)?" selRow":"";const mark=state.selected.has(it.id)?"✓":"";return `<tr data-id="${it.id}" class="${sel}"><td class="checkCell">${mark}</td><td>${it.course}</td><td class="right">${it.bin}</td><td class="right">${it.shime}</td><td class="right">${it.cut}</td></tr>`;}).join("");if(!rows) rows='<tr><td colspan="5" class="note">-</td></tr>';sections.push(header+`<table class="paperTable"><thead><tr><th style="width:38px"></th><th>course</th><th class="right">bin</th><th class="right">shime</th><th class="right">cut</th></tr></thead><tbody>${rows}</tbody></table>`);}pv.innerHTML=`<div class="paperHead"><div class="t">📚 紙ビュー｜全グループ</div><div class="note">date:${state.currentDate} / bin:${state.bin} / 検索:${state.search||"-"}</div></div>${sections.join("")}`;pv.onclick=(e)=>{const tr=e.target.closest("tr[data-id]");if(!tr) return;onItemTap(tr.getAttribute("data-id"));};}
+function renderData(list){const dv=document.getElementById("dataView");const payload={week:mondayOfWeekId(),date:state.currentDate,day:state.day,shime_size:state.shimeSize,bin:state.bin,group:state.group,deletedMode:state.showDeleted,query:state.search||null,groups:state.groups,count:list.length,rows:list.map(it=>({course:it.course,bin:it.bin,shime:it.shime,cut:it.cut,group:it.group,idx:it.idx,deleted:it.deleted}))};dv.textContent=JSON.stringify(payload,null,2);}
+let toastTimer=null;function toast(msg){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";Object.assign(t.style,{position:"fixed",left:"50%",bottom:"18px",transform:"translateX(-50%)",zIndex:"9999",background:"rgba(15,23,42,.92)",color:"white",padding:"10px 12px",borderRadius:"999px",fontWeight:"1200",fontSize:"14px",boxShadow:"0 10px 22px rgba(0,0,0,.25)",maxWidth:"92vw",textAlign:"center"});document.body.appendChild(t);}t.textContent=msg;t.style.opacity="1";clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.style.opacity="0";}, 1400);}
+cleanupOldWeeks();buildDayButtons();buildGroupButtons();load();render();
+</script>
+</body>
+</html>
